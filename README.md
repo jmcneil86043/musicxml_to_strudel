@@ -1,56 +1,98 @@
-# MusicXML to Strudel Converter
+# 🎼 MusicXML to Strudel Converter
 
-This project converts MusicXML files (exported from MuseScore 4) to Strudel mini notation format for use with the [Strudel](https://strudel.cc/) live coding environment.
+Convert MusicXML files (exported from MuseScore, Sibelius, etc.) to [Strudel](https://strudel.cc/) mini notation format for live coding and algorithmic composition.
 
-## Features
+## ✨ Features
 
-- Parse MusicXML files and extract musical data
-- Convert monophonic parts to Strudel mini notation
-- Support for notes, rests, durations, and basic rhythm
-- **Automatic tempo matching** with `setcpm()` function calls
-- Convert single parts or all parts at once
-- Command-line interface for easy usage
-- Advanced rhythm notation with duration weights
-- Currently optimized for monophonic parts (like Violin)
+- **🎹 Multi-Staff Support**: Automatically separates piano parts into treble/bass staves
+- **🎵 Chord Detection**: Simultaneous notes converted to proper chord notation `[c3,e3,g3]`
+- **🎯 Musical Accuracy**: Preserves timing, duration, pitch, and harmonic content
+- **⚡ Automatic Tempo**: Smart BPM to CPM conversion for proper Strudel playback
+- **📝 Advanced Notation**: Duration weights, rests, and complex rhythms
+- **🔧 CLI & API**: Command-line tool and Python API for integration
+- **🎛️ Flexible Output**: Single parts, all parts, or custom combinations
+- **🎼 Full Ensemble**: Ready-to-use `stack()` commands for multi-part playback
 
 ## Usage
 
 ### Command Line
 
 ```bash
-# Convert the Violin part (default)
-python src/converter.py "sample_input/Collab with Skitter V2.musicxml"
+# Convert all parts with advanced features (recommended)
+python src/converter.py --all-parts --advanced --output my_score.js "path/to/score.musicxml"
 
-# Convert a specific part
-python src/converter.py "sample_input/Collab with Skitter V2.musicxml" --part "Piano"
+# Convert specific instrument part
+python src/converter.py --part "Violin" --advanced "path/to/score.musicxml"
 
-# Convert ALL parts at once
-python src/converter.py "sample_input/Collab with Skitter V2.musicxml" --all-parts
+# Quick conversion with automatic file naming
+python src/converter.py --all-parts --advanced "path/to/score.musicxml"
 
-# Save output to file
-python src/converter.py "sample_input/Collab with Skitter V2.musicxml" --output violin_pattern.js
-
-# Use advanced rhythm notation
-python src/converter.py "sample_input/Collab with Skitter V2.musicxml" --advanced
-
-# Convert all parts with advanced notation and save to file
-python src/converter.py "sample_input/Collab with Skitter V2.musicxml" --all-parts --advanced --output complete_score.js
+# Debug mode to see measure-by-measure breakdown
+python src/converter.py --all-parts --advanced --debug "path/to/score.musicxml"
 ```
 
-### Python API
+### 🎹 Multi-Staff Piano Example
 
-```python
-from src.converter import convert_part_to_strudel, convert_all_parts_to_strudel
+The converter automatically detects and separates piano parts:
 
-# Convert single part to Strudel notation
-violin_code = convert_part_to_strudel("sample_input/Collab with Skitter V2.musicxml", "Violin")
-print(f"note({violin_code})")
+```javascript
+// Generated output includes separate staves
+const piano_treble = note(`<[melody_notes...]>`);
+const piano_bass = note(`<[[chord1,chord2,chord3]@4 ...]>`);
 
-# Convert all parts to Strudel notation
-all_parts = convert_all_parts_to_strudel("sample_input/Collab with Skitter V2.musicxml", advanced=True)
-for part_name, notation in all_parts.items():
-    print(f"// {part_name}")
-    print(f"note({notation})")
+// Play together for complete piano sound
+setcpm(28).stack(piano_treble, piano_bass);
+
+// Or include in full ensemble
+setcpm(28).stack(violin, viola, piano_treble, piano_bass);
+```
+
+## 🚀 Installation
+
+### Quick Start
+
+```bash
+# Clone the repository
+git clone https://github.com/yourusername/musicxml-to-strudel.git
+cd musicxml-to-strudel
+
+# Set up the environment
+chmod +x setup.sh
+./setup.sh
+
+# Test with the sample file
+python src/converter.py --all-parts --advanced "sample_input/Collab with Skitter V2.musicxml"
+```
+
+### Manual Setup
+
+```bash
+# Create virtual environment
+python3 -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install dependencies (currently none required)
+pip install -r requirements.txt
+
+# Ready to use!
+python src/converter.py --help
+```
+
+## 🎵 Example Output
+
+Here's what the converter produces from a typical piano piece:
+
+```javascript
+// Piano Bass part - rich chord progressions
+const piano_bass = note(`<[[f3,bb3,d4]@4 [d3,f3,bb3]@4 [e3,g3,c4]@4]
+[[g2,bb2,d3]@4 [bb2,d3,g3]@4 [a2,c3,f3]@4]>`);
+
+// Piano Treble part - melodic lines  
+const piano_treble = note(`<[~@4 ~@4 a3@2 f4@1.5 g4@0.5]
+[g4@2 ~@2 [f4,g4,f5,g5]@4]>`);
+
+// Complete piano sound
+setcpm(7).stack(piano_treble, piano_bass);
 ```
 
 ## Project Structure
@@ -125,11 +167,56 @@ setcpm(112).note(`<d5 g5 bb5 g5 d6 ~ d6 bb5 d6 c6 ~ c6 e6 d6 bb5 f5 d5 f5
 g5 ~ bb5 c6 e6 bb5 ~ d6 e6 c6 e6 c6 a5 g5 e5 d5>`);
 ```
 
-### All Parts
-```javascript
-// Generated from sample_input/Collab with Skitter V2.musicxml
-// Time signature: 4/4
-// Tempo: 112 BPM
+## 🎯 Supported Features
+
+### ✅ Currently Supported
+- **Multi-staff instruments** (Piano with treble/bass separation)
+- **Chord notation** for simultaneous notes
+- **Complex rhythms** with duration weights (`@2`, `@0.5`, etc.)  
+- **All standard pitches** with flats/sharps (bb, #)
+- **Rests and ties** properly handled
+- **Multiple parts** in single file
+- **Tempo markings** with automatic CPM conversion
+
+### 🔄 Planned Features
+- Percussion/drum notation
+- Key signature transposition
+- Time signature changes within pieces
+- Grace notes and ornaments
+- Dynamics and articulations
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.
+
+### Development Setup
+```bash
+git clone https://github.com/yourusername/musicxml-to-strudel.git
+cd musicxml-to-strudel
+./setup.sh dev  # Includes development tools
+```
+
+## 📄 License
+
+This project is licensed under the **Creative Commons Attribution 4.0 International License** (CC BY 4.0).
+
+You are free to:
+- ✅ **Share** — copy and redistribute the material in any medium or format
+- ✅ **Adapt** — remix, transform, and build upon the material for any purpose, even commercially
+
+**Attribution Required**: Please provide appropriate credit when using or sharing this work.
+
+See the [LICENSE](LICENSE) file for full details.
+
+## 🙏 Acknowledgments
+
+- [Strudel](https://strudel.cc/) - The amazing live coding environment this converts to
+- [MuseScore](https://musescore.org/) - For MusicXML export capabilities
+- The live coding and algorithmic music communities
+
+---
+
+**Made with ❤️ for the live coding community**
 
 // Set the tempo to match the original score
 setcpm(112);

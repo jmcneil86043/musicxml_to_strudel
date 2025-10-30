@@ -126,9 +126,17 @@ def main():
             print(f"note({mini_notation})")
             print("="*50)
         
-        # Save to file if requested
-        if args.output:
-            with open(args.output, 'w') as f:
+        # Determine output file path
+        output_path = args.output
+        if not output_path:
+            # Auto-generate output filename in output folder
+            input_name = Path(args.file).stem
+            output_dir = Path("output")
+            output_dir.mkdir(exist_ok=True)  # Create output directory if it doesn't exist
+            output_path = output_dir / f"{input_name}_strudel.js"
+        
+        # Save to file
+        with open(output_path, 'w') as f:
                 f.write(f"// Generated from {args.file}\n")
                 f.write(f"// Generated on: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
                 f.write(f"// Parts converted: {', '.join([r['name'] for r in all_results])}\n\n")
@@ -183,7 +191,7 @@ def main():
                     f.write(f"// Set the tempo to match the original score\n")
                     f.write(f"setcpm({adjusted_cpm}).note({mini_notation})\n")
                     
-            print(f"\nOutput saved to: {args.output}")
+        print(f"\nOutput saved to: {output_path}")
         
         return 0
         

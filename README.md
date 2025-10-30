@@ -18,18 +18,20 @@ Convert MusicXML files (exported from MuseScore, Sibelius, etc.) to [Strudel](ht
 ### Command Line
 
 ```bash
-# Convert all parts with advanced features (recommended)
+# Quick conversion (saves to output/ folder automatically)
+python src/converter.py --all-parts --advanced "path/to/score.musicxml"
+
+# Custom output location
 python src/converter.py --all-parts --advanced --output my_score.js "path/to/score.musicxml"
 
 # Convert specific instrument part
 python src/converter.py --part "Violin" --advanced "path/to/score.musicxml"
 
-# Quick conversion with automatic file naming
-python src/converter.py --all-parts --advanced "path/to/score.musicxml"
-
 # Debug mode to see measure-by-measure breakdown
 python src/converter.py --all-parts --advanced --debug "path/to/score.musicxml"
 ```
+
+**💡 Output Files**: By default, converted files are saved to the `output/` folder with automatic naming (`filename_strudel.js`).
 
 ### 🎹 Multi-Staff Piano Example
 

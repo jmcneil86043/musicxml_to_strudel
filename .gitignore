@@ -21,3 +21,7 @@ wheels/
 .DS_Store
 .vscode/
 *.log
+
+# Output files
+output/
+*.js

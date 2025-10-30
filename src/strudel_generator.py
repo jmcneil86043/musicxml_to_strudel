@@ -201,24 +201,66 @@ class StrudelGenerator:
         # Format as sequential Strudel pattern
         return self._format_sequential_measures(measure_patterns)
     
+    def _group_simultaneous_notes(self, notes: List[Note]) -> List[List[Note]]:
+        """Group notes that should be played simultaneously (chords)."""
+        if not notes:
+            return []
+        
+        groups = []
+        current_group = [notes[0]]
+        
+        for i in range(1, len(notes)):
+            note = notes[i]
+            # If this note is marked as a chord, add it to the current group
+            if note.is_chord:
+                current_group.append(note)
+            else:
+                # Start a new group
+                if current_group:
+                    groups.append(current_group)
+                current_group = [note]
+        
+        # Add the last group
+        if current_group:
+            groups.append(current_group)
+        
+        return groups
+    
     def _convert_measure_with_rhythm(self, notes: List[Note], divisions: int, 
                                    time_signature: TimeSignature) -> str:
         """Convert measure with rhythm information using brackets and weights."""
         if not notes:
             return '~'
         
-        quarter_note_duration = divisions
+        # Group simultaneous notes into chords
+        note_groups = self._group_simultaneous_notes(notes)
         elements = []
         
-        for note in notes:
-            note_str = self._note_to_string(note)
-            
-            # Add duration weight if different from quarter note
-            weight = self._calculate_duration_weight(note.duration, divisions)
-            if weight:
-                note_str += weight
-            
-            elements.append(note_str)
+        for group in note_groups:
+            if len(group) == 1:
+                # Single note
+                note = group[0]
+                note_str = self._note_to_string(note)
+                
+                # Add duration weight if different from quarter note
+                weight = self._calculate_duration_weight(note.duration, divisions)
+                if weight:
+                    note_str += weight
+                
+                elements.append(note_str)
+            else:
+                # Chord - multiple simultaneous notes
+                chord_notes = []
+                for note in group:
+                    chord_notes.append(self._note_to_string(note))
+                
+                # Use the duration of the first note for the whole chord
+                weight = self._calculate_duration_weight(group[0].duration, divisions)
+                chord_str = f"[{','.join(chord_notes)}]"
+                if weight:
+                    chord_str += weight
+                
+                elements.append(chord_str)
         
         # Return notes as sequential pattern (not simultaneous)
         return ' '.join(elements)

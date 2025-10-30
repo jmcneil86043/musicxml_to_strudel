@@ -17,6 +17,9 @@ class Note:
     duration: int = 0  # Duration in MusicXML divisions
     is_rest: bool = False
     measure_number: int = 1
+    is_chord: bool = False  # True if this note is part of a chord
+    chord_position: int = 0  # Position within the measure (for grouping simultaneous notes)
+    staff: int = 1  # Staff number (1 = treble/right hand, 2 = bass/left hand for piano)
 
 
 @dataclass
@@ -145,6 +148,14 @@ class MusicXMLParser:
     
     def _parse_note(self, note_elem: ET.Element, measure_number: int, divisions: int) -> Optional[Note]:
         """Parse a single note element."""
+        # Check if this note is part of a chord
+        chord_elem = note_elem.find('chord')
+        is_chord = chord_elem is not None
+        
+        # Parse staff information (for piano with multiple staves)
+        staff_elem = note_elem.find('staff')
+        staff = int(staff_elem.text) if staff_elem is not None else 1
+        
         # Check if it's a rest
         rest_elem = note_elem.find('rest')
         if rest_elem is not None:
@@ -155,7 +166,9 @@ class MusicXMLParser:
                 octave=0,
                 duration=duration,
                 is_rest=True,
-                measure_number=measure_number
+                measure_number=measure_number,
+                is_chord=is_chord,
+                staff=staff
             )
         
         # Parse pitch information
@@ -184,5 +197,7 @@ class MusicXMLParser:
             alter=alter,
             duration=duration,
             is_rest=False,
-            measure_number=measure_number
+            measure_number=measure_number,
+            is_chord=is_chord,
+            staff=staff
         )

@@ -7,7 +7,7 @@ import argparse
 from pathlib import Path
 from datetime import datetime
 
-from musicxml_parser import MusicXMLParser
+from musicxml_parser import MusicXMLParser, PartData
 from strudel_generator import StrudelGenerator
 
 
@@ -64,20 +64,59 @@ def main():
             print(f"Tempo: {part_data.tempo} BPM")
             print(f"Divisions: {part_data.divisions}")
             
-            # Generate Strudel mini notation
-            generator = StrudelGenerator()
-            if args.advanced:
-                mini_notation = generator.generate_advanced_pattern(part_data)
-            else:
-                mini_notation = generator.generate_mini_notation(part_data)
+            # Check if this part has multiple staves (like piano)
+            staves = set(note.staff for note in part_data.notes if not note.is_rest)
             
-            # Store result for this part
-            part_result = {
-                'name': part_name,
-                'notation': mini_notation,
-                'data': part_data
-            }
-            all_results.append(part_result)
+            if len(staves) > 1:
+                # Multi-staff part - create separate patterns for each staff
+                print(f"Detected {len(staves)} staves, creating separate patterns...")
+                
+                for staff_num in sorted(staves):
+                    # Create a new PartData with only notes from this staff
+                    staff_notes = [note for note in part_data.notes if note.staff == staff_num]
+                    staff_part_data = PartData(
+                        part_name=f"{part_name} Staff {staff_num}",
+                        notes=staff_notes,
+                        time_signature=part_data.time_signature,
+                        divisions=part_data.divisions,
+                        tempo=part_data.tempo
+                    )
+                    
+                    # Generate Strudel mini notation for this staff
+                    generator = StrudelGenerator()
+                    if args.advanced:
+                        mini_notation = generator.generate_advanced_pattern(staff_part_data)
+                    else:
+                        mini_notation = generator.generate_mini_notation(staff_part_data)
+                    
+                    # Determine staff name (treble/bass for piano)
+                    if part_name.lower() == 'piano':
+                        staff_name = f"{part_name} {'Treble' if staff_num == 1 else 'Bass'}"
+                    else:
+                        staff_name = f"{part_name} Staff {staff_num}"
+                    
+                    # Store result for this staff
+                    staff_result = {
+                        'name': staff_name,
+                        'notation': mini_notation,
+                        'data': staff_part_data
+                    }
+                    all_results.append(staff_result)
+            else:
+                # Single staff part - use original logic
+                generator = StrudelGenerator()
+                if args.advanced:
+                    mini_notation = generator.generate_advanced_pattern(part_data)
+                else:
+                    mini_notation = generator.generate_mini_notation(part_data)
+                
+                # Store result for this part
+                part_result = {
+                    'name': part_name,
+                    'notation': mini_notation,
+                    'data': part_data
+                }
+                all_results.append(part_result)
             
             # Output the result for this part
             print("\n" + "="*50)

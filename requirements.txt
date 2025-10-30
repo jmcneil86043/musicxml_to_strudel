@@ -1,0 +1,21 @@
+# MusicXML to Strudel Converter Requirements
+# 
+# This project currently uses only Python standard library modules.
+# Future enhancements may require additional dependencies.
+
+# Core dependencies (currently none needed)
+# xml.etree.ElementTree - standard library
+# typing - standard library  
+# dataclasses - standard library (Python 3.7+)
+
+# Optional development dependencies (uncomment as needed):
+# pytest>=7.0.0          # For unit testing
+# black>=22.0.0          # For code formatting
+# flake8>=4.0.0          # For linting
+# mypy>=0.950            # For type checking
+
+# Optional future enhancements:
+# lxml>=4.9.0            # Alternative XML parser (faster, more features)
+# music21>=8.0.0         # Advanced music analysis library
+# mido>=1.2.0            # MIDI file support
+# pretty-midi>=0.2.0     # Additional MIDI utilities
